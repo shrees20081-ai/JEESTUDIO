@@ -107,6 +107,7 @@ import {
   testGeminiApiKeyLive,
 } from './server/geminiAutofillClient.ts';
 import { CURATED_STUDY_POSTS, JEE_MATERIALS } from './src/data/jeeMaterialsData.ts';
+import { PYQ_SESSION_PAGES } from './src/data/pyqSessionPages.ts';
 import type { StudyMaterial } from './src/types.ts';
 import {
   buildDynamicRobotsTxt,
@@ -3668,6 +3669,16 @@ async function startServer(): Promise<void> {
         description:
           "Master Class 12 Electrostatics for JEE Main & Advanced with Coulomb's Law, Gauss's Law, Electric Potential, worked PYQs, and downloadable PDF.",
       },
+      ...Object.fromEntries(
+        PYQ_SESSION_PAGES.map((cfg) => [
+          cfg.routePath,
+          {
+            path: cfg.routePath,
+            title: cfg.seoTitle,
+            description: cfg.seoDescription,
+          },
+        ]),
+      ),
     };
 
     app.get('*', (req, res) => {

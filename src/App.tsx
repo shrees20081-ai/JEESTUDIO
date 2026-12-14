@@ -15,6 +15,11 @@ import { CatalogProvider, useCatalog } from './context/CatalogContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ELECTROSTATICS_ROUTE } from './data/electrostaticsData';
 import { JEE_MATERIALS } from './data/jeeMaterialsData';
+import {
+  findPyqSessionPage,
+  PYQ_SESSION_PAGES,
+  PyqSessionPageConfig,
+} from './data/pyqSessionPages';
 import { ensureGtagLoaded, getMeasurementId, trackGa4Event } from './services/ga4';
 
 const AdminPanelPage = lazy(() =>
@@ -23,6 +28,11 @@ const AdminPanelPage = lazy(() =>
 const ElectrostaticsGuidePage = lazy(() =>
   import('./components/ElectrostaticsGuidePage').then((m) => ({
     default: m.ElectrostaticsGuidePage,
+  })),
+);
+const PyqSessionLandingPage = lazy(() =>
+  import('./components/PyqSessionLandingPage').then((m) => ({
+    default: m.PyqSessionLandingPage,
   })),
 );
 const MaterialDownloadPage = lazy(() =>
@@ -68,6 +78,7 @@ import {
   updateEditorialPolicySeoContext,
   updateElectrostaticsGuideSeoContext,
   updatePrivacySeoContext,
+  updatePyqSessionSeoContext,
   updateSignupSeoContext,
   updateTermsSeoContext,
 } from './services/seoHead';
@@ -78,6 +89,7 @@ import { isStudentAccountComplete } from './utils/studentAuth';
 export type AppRoute =
   | 'home'
   | 'electrostatics'
+  | 'pyq-session'
   | 'signup'
   | 'download'
   | 'admin'
@@ -92,6 +104,7 @@ interface ParsedLocation {
   route: AppRoute;
   material?: StudyMaterial;
   requestedSlug?: string;
+  pyqSession?: PyqSessionPageConfig;
 }
 
 function resolveRouteFromLocation(
@@ -130,6 +143,19 @@ function resolveRouteFromLocation(
   }
   if (view === 'electrostatics' || normalized === ELECTROSTATICS_ROUTE) {
     return { route: 'electrostatics' };
+  }
+  if (view.startsWith('pyq-')) {
+    const matchedSession = findPyqSessionPage(view);
+    if (matchedSession) {
+      return { route: 'pyq-session', pyqSession: matchedSession };
+    }
+  }
+  if (normalized.startsWith('/pyq/')) {
+    const pyqSlug = decodeURIComponent(normalized.slice('/pyq/'.length));
+    const matchedSession = findPyqSessionPage(pyqSlug);
+    if (matchedSession) {
+      return { route: 'pyq-session', pyqSession: matchedSession };
+    }
   }
   if (view === 'signup' || normalized === '/signup') {
     const requestedSlug = params.get('material') || undefined;
@@ -215,6 +241,9 @@ function StudioShell() {
   const [routeMaterial, setRouteMaterial] = useState<StudyMaterial | undefined>(
     initialParsed.material,
   );
+  const [routePyqSession, setRoutePyqSession] = useState<PyqSessionPageConfig | undefined>(
+    initialParsed.pyqSession,
+  );
   const [requestedSlug, setRequestedSlug] = useState<string | undefined>(
     initialParsed.requestedSlug,
   );
@@ -258,6 +287,23 @@ function StudioShell() {
       window.history.pushState({}, '', nextUrl);
     }
     updateElectrostaticsGuideSeoContext();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    trackGa4Event('page_view', {
+      page_title: document.title,
+      page_location: window.location.href,
+    });
+  }, []);
+
+  const navigateToPyqSession = useCallback((session: PyqSessionPageConfig) => {
+    setCurrentRoute('pyq-session');
+    setRoutePyqSession(session);
+    setRequestedSlug(undefined);
+    setJustSignedUpDownload(false);
+    const nextUrl = buildRouteUrl(session.routePath, session.blogspotView);
+    if (window.location.pathname + window.location.search !== nextUrl) {
+      window.history.pushState({}, '', nextUrl);
+    }
+    updatePyqSessionSeoContext(session);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     trackGa4Event('page_view', {
       page_title: document.title,
@@ -575,6 +621,8 @@ function StudioShell() {
       updateDisclaimerSeoContext();
     } else if (initial.route === 'electrostatics') {
       updateElectrostaticsGuideSeoContext();
+    } else if (initial.route === 'pyq-session' && initial.pyqSession) {
+      updatePyqSessionSeoContext(initial.pyqSession);
     } else if (initial.route === 'signup') {
       if (initial.material) setPendingMaterialRef.current(initial.material);
       updateSignupSeoContext(initial.material);
@@ -614,6 +662,7 @@ function StudioShell() {
       const parsed = resolveRouteFromLocation((slug) => findMaterialRef.current(slug));
       setCurrentRoute(parsed.route);
       setRouteMaterial(parsed.material);
+      setRoutePyqSession(parsed.pyqSession);
       setRequestedSlug(parsed.requestedSlug);
       setJustSignedUpDownload(false);
       if (parsed.route === 'admin') {
@@ -639,6 +688,9 @@ function StudioShell() {
         window.scrollTo({ top: 0 });
       } else if (parsed.route === 'electrostatics') {
         updateElectrostaticsGuideSeoContext();
+        window.scrollTo({ top: 0 });
+      } else if (parsed.route === 'pyq-session' && parsed.pyqSession) {
+        updatePyqSessionSeoContext(parsed.pyqSession);
         window.scrollTo({ top: 0 });
       } else if (parsed.route === 'signup') {
         if (parsed.material) setPendingMaterialRef.current(parsed.material);
@@ -715,7 +767,10 @@ function StudioShell() {
 
       <Header
         currentRoute={currentRoute}
-        isPyqsActive={currentRoute === 'home' && selectedType === 'Previous Year Papers'}
+        isPyqsActive={
+          (currentRoute === 'home' && selectedType === 'Previous Year Papers') ||
+          currentRoute === 'pyq-session'
+        }
         onNavigateHome={navigateToHome}
         onNavigateLibrary={navigateToLibrary}
         onNavigateElectrostatics={navigateToElectrostatics}
@@ -744,7 +799,10 @@ function StudioShell() {
               }}
               onJumpToMaterial={jumpToMaterialCard}
             />
-            <PreviousYearPapersSection onOpenDownloadPage={openMaterialAccessFlow} />
+            <PreviousYearPapersSection
+              onOpenDownloadPage={openMaterialAccessFlow}
+              onOpenPyqSession={navigateToPyqSession}
+            />
             <MaterialLibrarySection
               selectedType={selectedType}
               onSelectType={setSelectedType}
@@ -855,6 +913,13 @@ function StudioShell() {
                 onNavigateTerms={navigateToTerms}
                 onNavigateDisclaimer={navigateToDisclaimer}
               />
+            ) : currentRoute === 'pyq-session' ? (
+              <PyqSessionLandingPage
+                session={routePyqSession || PYQ_SESSION_PAGES[0]}
+                onNavigateHome={navigateToHome}
+                onOpenDownloadPage={openMaterialAccessFlow}
+                onOpenSessionPage={navigateToPyqSession}
+              />
             ) : (
               <ElectrostaticsGuidePage
                 onNavigateHome={navigateToHome}
@@ -868,6 +933,7 @@ function StudioShell() {
       <Footer
         onNavigateHome={navigateToHome}
         onNavigateElectrostatics={navigateToElectrostatics}
+        onOpenPyqSession={navigateToPyqSession}
         onNavigateAbout={navigateToAbout}
         onNavigateEditorial={navigateToEditorialPolicy}
         onNavigateContact={navigateToContact}

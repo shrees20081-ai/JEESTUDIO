@@ -1,3 +1,5 @@
+import { PYQ_SESSION_PAGES } from '../data/pyqSessionPages.ts';
+
 export interface BloggerAdSensePageDraft {
   id: string;
   title: string;
@@ -7,6 +9,14 @@ export interface BloggerAdSensePageDraft {
 
 function cleanOrigin(rawOrigin?: string): string {
   return (rawOrigin || 'https://jeestudios.blogspot.com').trim().replace(/\/+$/, '');
+}
+
+function escapePageHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 export function buildBloggerAdSensePages(
@@ -162,6 +172,43 @@ export function buildBloggerWebsiteHubPages(
 <p><a href="${origin}/#request-material">Submit a PDF Request on JEESTUDIO →</a></p>`,
     },
   ];
+}
+
+export function buildBloggerPyqSessionPages(
+  blogspotOrigin = 'https://jeestudios.blogspot.com',
+): BloggerAdSensePageDraft[] {
+  const origin = cleanOrigin(blogspotOrigin);
+  return PYQ_SESSION_PAGES.map((cfg) => {
+    const highlightsList = cfg.highlights
+      .map((item) => `<li>${escapePageHtml(item)}</li>`)
+      .join('\n');
+    const faqHtml = cfg.faqs
+      .map(
+        (faq) =>
+          `<h3>${escapePageHtml(faq.question)}</h3>\n<p>${escapePageHtml(faq.answer)}</p>`,
+      )
+      .join('\n');
+    const otherSessionLinks = PYQ_SESSION_PAGES.filter((other) => other.id !== cfg.id)
+      .map(
+        (other) =>
+          `<a href="${origin}/?view=${escapePageHtml(other.blogspotView)}">${escapePageHtml(other.shortLabel)}</a>`,
+      )
+      .join(' · ');
+
+    return {
+      id: `page-${cfg.id}`,
+      title: `${cfg.shortLabel} Question Papers with Solutions PDF`,
+      view: cfg.blogspotView,
+      html: `<p>${escapePageHtml(cfg.intro)}</p>
+<h2>Key Highlights — ${escapePageHtml(cfg.shortLabel)}</h2>
+<ul>
+${highlightsList}
+</ul>
+<p><a href="${origin}/?view=${escapePageHtml(cfg.blogspotView)}"><strong>Open &amp; Download All ${escapePageHtml(cfg.shortLabel)} Solved PDFs →</strong></a></p>
+${faqHtml ? `<h2>Frequently Asked Questions</h2>\n${faqHtml}` : ''}
+<p><strong>Other Dedicated PYQ Session Archives:</strong> ${otherSessionLinks}</p>`,
+    };
+  });
 }
 
 export function buildBloggerStarterPosts(

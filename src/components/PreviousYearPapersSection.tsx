@@ -8,8 +8,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCatalog } from '../context/CatalogContext';
+import { PYQ_SESSION_PAGES, PyqSessionPageConfig } from '../data/pyqSessionPages';
 import { trackGa4Event } from '../services/ga4';
 import { StudyMaterial, SubjectFilter } from '../types';
+import { isBlogspotRuntimeHost } from '../utils/apiUrl';
 import {
   extractPyqMeta,
   getAvailablePyqYears,
@@ -19,6 +21,7 @@ import { isStudentAccountComplete } from '../utils/studentAuth';
 
 interface PreviousYearPapersSectionProps {
   onOpenDownloadPage: (material: StudyMaterial) => void;
+  onOpenPyqSession?: (session: PyqSessionPageConfig) => void;
 }
 
 type YearFilter = 'All' | number;
@@ -35,7 +38,9 @@ const SUBJECT_FILTERS: SubjectFilter[] = ['All', 'Physics', 'Chemistry', 'Mathem
 
 export function PreviousYearPapersSection({
   onOpenDownloadPage,
+  onOpenPyqSession,
 }: PreviousYearPapersSectionProps) {
+  const isBlogspot = isBlogspotRuntimeHost();
   const { user, studentProfile } = useAuth();
   const { materials } = useCatalog();
   const isAccountReady = isStudentAccountComplete(Boolean(user), studentProfile);
@@ -115,6 +120,32 @@ export function PreviousYearPapersSection({
             Showing <strong className="text-[#1C1917] dark:text-[#F5F0EB]">{filteredPyqs.length}</strong> of{' '}
             {allPyqs.length} solved papers
           </div>
+        </div>
+
+        {/* Dedicated Indexable Session Pages Strip */}
+        <div className="mt-5 p-3.5 rounded-2xl bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold tracking-wider uppercase text-[#C2410C] dark:text-[#FB923C] mr-1">
+            Direct Session Pages:
+          </span>
+          {PYQ_SESSION_PAGES.map((cfg) => (
+            <a
+              key={cfg.id}
+              href={isBlogspot ? `/?view=${cfg.blogspotView}` : cfg.routePath}
+              onClick={(e) => {
+                if (onOpenPyqSession) {
+                  e.preventDefault();
+                  trackGa4Event('navigation_click', {
+                    link_label: cfg.shortLabel,
+                    target_anchor: cfg.routePath,
+                  });
+                  onOpenPyqSession(cfg);
+                }
+              }}
+              className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#FFF7ED] dark:bg-[#261F1B] text-[#C2410C] dark:text-[#FB923C] border border-[#FED7AA] dark:border-[#4A3325] hover:bg-[#EA580C] hover:text-white hover:border-[#EA580C] transition-colors whitespace-nowrap"
+            >
+              {cfg.shortLabel}
+            </a>
+          ))}
         </div>
 
         {/* Year, Session (Jan -> Apr), and Subject Filter Controls */}

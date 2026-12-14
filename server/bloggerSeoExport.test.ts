@@ -30,6 +30,8 @@ test('buildBloggerAtomImportXml generates valid Blogger Atom XML with pages, blo
   assert.ok(xml.includes('About JEESTUDIO'));
   assert.ok(xml.includes('Editorial Policy &amp; Academic Review Standards'));
   assert.ok(xml.includes('JEE Physics PDFs — Books, PYQs, Notes &amp; Formula Cards'));
+  assert.ok(xml.includes('JEE Main 2026 Jan Session Question Papers with Solutions PDF'));
+  assert.ok(xml.includes('https://jeestudios.blogspot.com/?view=pyq-2026-jan'));
   assert.ok(xml.includes('https://jeestudios.blogspot.com/?view=download&amp;material='));
   assert.ok(xml.includes('https://jeestudios.blogspot.com/?view=privacy-policy'));
   assert.ok(xml.includes('2026-12-14T10:00:00.000Z'));
@@ -43,7 +45,10 @@ test('buildBloggerAtomImportXml exports all materials by default and supports ba
     posts: CURATED_STUDY_POSTS,
     nowIso: '2026-12-14T10:00:00Z',
   });
-  // All JEE_MATERIALS (20+) + 18 static/hub pages + blog posts should appear without the old 15-item cap
+  // All JEE_MATERIALS + 25 static/hub/PYQ session pages + blog posts should appear without the old 15-item cap
+  assert.ok(fullXml.includes('page-pyq-2026-jan'));
+  assert.ok(fullXml.includes('page-pyq-2026-apr'));
+  assert.ok(fullXml.includes('page-pyq-2025-jan'));
   for (const item of JEE_MATERIALS) {
     assert.ok(fullXml.includes(`post-material-${item.slug}`), `Missing ${item.slug}`);
   }

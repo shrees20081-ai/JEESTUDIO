@@ -15,6 +15,7 @@ import {
 import { apiUrl, getConfiguredApiBaseUrl, isBlogspotRuntimeHost, normalizeApiBaseUrl } from '../utils/apiUrl';
 import {
   buildBloggerAdSensePages,
+  buildBloggerPyqSessionPages,
   buildBloggerStarterPosts,
   buildBloggerWebsiteHubPages,
 } from '../utils/bloggerAdSensePages';
@@ -484,7 +485,7 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
               className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-xl shadow-xs whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              Full SEO Pack (.xml — All Posts &amp; 18 Pages)
+              Full SEO Pack (.xml — All Posts &amp; 25 Pages)
             </a>
             <a
               href={bloggerMaxPagesXmlUrl}
@@ -492,7 +493,7 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
               className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[#C2410C] dark:text-[#FB923C] bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] hover:bg-[#FFEDD5] dark:hover:bg-[#352C26] rounded-xl whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              Max Pages Pack (68 Pages + All Posts)
+              Max Pages Pack (75 Pages + All Posts)
             </a>
           </div>
         </div>
@@ -512,7 +513,7 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
               className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-lg hover:border-[#EA580C]"
             >
               <Download className="w-3 h-3" aria-hidden="true" />
-              Batch 1 (18 Pages + Posts 1–45)
+              Batch 1 (25 Pages + Posts 1–45)
             </a>
             <a
               href={bloggerBatch2XmlUrl}
@@ -768,10 +769,56 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
 
           <div className="space-y-2">
             <p className="text-[11px] font-bold tracking-wider uppercase text-[#C2410C] dark:text-[#FB923C]">
-              Step B — 12 Website Hub Pages (Expands sitemap-pages.xml from 6 to 18 Pages)
+              Step B — 12 Website Hub Pages (Expands sitemap-pages.xml)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {buildBloggerWebsiteHubPages(normalizedBlogspotOrigin).map((pageItem) => (
+                <div
+                  key={pageItem.id}
+                  className="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-xl"
+                >
+                  <span className="truncate text-xs font-semibold text-[#1C1917] dark:text-[#F5F0EB]">
+                    {pageItem.title}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyRichHtml(
+                          pageItem.html,
+                          `rich-${pageItem.id}`,
+                          `Copied formatted "${pageItem.title}" — paste into Blogger → Pages → + New Page.`,
+                        )
+                      }
+                      className="px-2 py-1 text-[11px] font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-md cursor-pointer"
+                    >
+                      {copiedKey === `rich-${pageItem.id}` ? 'Copied' : 'Rich'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyText(
+                          pageItem.html,
+                          `html-${pageItem.id}`,
+                          `Copied HTML for "${pageItem.title}" — paste in <> HTML view.`,
+                        )
+                      }
+                      className="px-2 py-1 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] rounded-md cursor-pointer"
+                    >
+                      {copiedKey === `html-${pageItem.id}` ? 'Copied' : 'HTML'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-[11px] font-bold tracking-wider uppercase text-[#C2410C] dark:text-[#FB923C]">
+              PYQ Session Pages (7 Separate Google-Indexable Pages — 2026 Jan, 2026 Apr, 2025 Jan &amp; More)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {buildBloggerPyqSessionPages(normalizedBlogspotOrigin).map((pageItem) => (
                 <div
                   key={pageItem.id}
                   className="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-xl"

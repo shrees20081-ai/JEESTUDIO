@@ -5,6 +5,7 @@ import {
   ELECTROSTATICS_SEO,
   JEESTUDIO_ENTITY_BOILERPLATE,
 } from '../data/electrostaticsData';
+import { PYQ_SESSION_PAGES, PyqSessionPageConfig } from '../data/pyqSessionPages';
 import { SeoAuditSnapshot, StudyMaterial } from '../types';
 import { assetUrl, isBlogspotRuntimeHost } from '../utils/apiUrl';
 
@@ -29,6 +30,7 @@ const BLOGSPOT_VIEW_MAP: Record<string, string> = {
   '/disclaimer': 'disclaimer',
   '/signup': 'signup',
   '/admin': 'admin',
+  ...Object.fromEntries(PYQ_SESSION_PAGES.map((cfg) => [cfg.routePath, cfg.blogspotView])),
 };
 
 export function resolveCanonicalHrefForRuntime(
@@ -460,6 +462,96 @@ export function updateDisclaimerSeoContext(): void {
         name: 'JEESTUDIO',
         email: 'webpro.devolopers@gmail.com',
       },
+    },
+    null,
+    2,
+  );
+  if (!existingDynamicLd) {
+    document.head.appendChild(script);
+  }
+}
+
+export function updatePyqSessionSeoContext(session: PyqSessionPageConfig): void {
+  if (typeof document === 'undefined') return;
+  const title = session.seoTitle;
+  const description = session.seoDescription;
+
+  document.title = title;
+  setMetaContent('meta[name="robots"]', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+  setMetaContent('meta[name="description"]', description);
+  setMetaContent('meta[property="og:title"]', title);
+  setMetaContent('meta[property="og:description"]', description);
+  setMetaContent('meta[name="twitter:title"]', title);
+  setMetaContent('meta[name="twitter:description"]', description);
+  const canonicalUrl = syncCanonicalUrl(undefined, session.routePath);
+
+  const graphNodes: Record<string, unknown>[] = [
+    {
+      '@type': 'EducationalOrganization',
+      '@id': `${window.location.origin}#organization`,
+      name: 'JEESTUDIO',
+      url: window.location.origin,
+      sameAs: ['https://jeestudios.blogspot.com'],
+    },
+    {
+      '@type': 'CollectionPage',
+      name: session.heading,
+      description,
+      url: canonicalUrl,
+      inLanguage: 'en-IN',
+      isAccessibleForFree: true,
+      publisher: {
+        '@type': 'EducationalOrganization',
+        name: 'JEESTUDIO',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'JEESTUDIO Home',
+          item: window.location.origin,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Previous Year Papers',
+          item: `${window.location.origin}/#pyq-archive`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: session.shortLabel,
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ];
+
+  if (session.faqs.length > 0) {
+    graphNodes.push({
+      '@type': 'FAQPage',
+      mainEntity: session.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
+  const existingDynamicLd = document.getElementById('jeestudio-dynamic-ld');
+  const script = existingDynamicLd || document.createElement('script');
+  script.id = 'jeestudio-dynamic-ld';
+  script.setAttribute('type', 'application/ld+json');
+  script.textContent = JSON.stringify(
+    {
+      '@context': 'https://schema.org',
+      '@graph': graphNodes,
     },
     null,
     2,

@@ -37,6 +37,36 @@ test('resolveCanonicalHrefForRuntime maps Blogspot routes to valid ?view= URLs i
     ),
     'https://jeestudios.blogspot.com/?view=electrostatics',
   );
+  assert.equal(
+    resolveCanonicalHrefForRuntime(
+      'https://jeestudios.blogspot.com',
+      '/',
+      undefined,
+      '/pyq/jee-main-2026-january-session',
+      true,
+    ),
+    'https://jeestudios.blogspot.com/?view=pyq-2026-jan',
+  );
+  assert.equal(
+    resolveCanonicalHrefForRuntime(
+      'https://jeestudios.blogspot.com',
+      '/',
+      undefined,
+      '/pyq/jee-main-2026-april-session',
+      true,
+    ),
+    'https://jeestudios.blogspot.com/?view=pyq-2026-apr',
+  );
+  assert.equal(
+    resolveCanonicalHrefForRuntime(
+      'https://jeestudios.blogspot.com',
+      '/',
+      undefined,
+      '/pyq/jee-main-2025-january-session',
+      true,
+    ),
+    'https://jeestudios.blogspot.com/?view=pyq-2025-jan',
+  );
 });
 
 test('resolveCanonicalHrefForRuntime preserves clean paths on standalone Render host', () => {
@@ -49,5 +79,15 @@ test('resolveCanonicalHrefForRuntime preserves clean paths on standalone Render 
       false,
     ),
     'https://jeestudio-backend.onrender.com/materials/irodov',
+  );
+  assert.equal(
+    resolveCanonicalHrefForRuntime(
+      'https://jeestudio-backend.onrender.com',
+      '/pyq/jee-main-2026-january-session',
+      undefined,
+      '/pyq/jee-main-2026-january-session',
+      false,
+    ),
+    'https://jeestudio-backend.onrender.com/pyq/jee-main-2026-january-session',
   );
 });

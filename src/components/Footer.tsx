@@ -1,8 +1,11 @@
 import { ELECTROSTATICS_ROUTE } from '../data/electrostaticsData';
+import { PYQ_SESSION_PAGES, PyqSessionPageConfig } from '../data/pyqSessionPages';
+import { isBlogspotRuntimeHost } from '../utils/apiUrl';
 
 interface FooterProps {
   onNavigateHome: (sectionId?: string) => void;
   onNavigateElectrostatics: () => void;
+  onOpenPyqSession?: (session: PyqSessionPageConfig) => void;
   onNavigateAbout: () => void;
   onNavigateEditorial: () => void;
   onNavigateContact: () => void;
@@ -17,6 +20,7 @@ interface FooterProps {
 export function Footer({
   onNavigateHome,
   onNavigateElectrostatics,
+  onOpenPyqSession,
   onNavigateAbout,
   onNavigateEditorial,
   onNavigateContact,
@@ -27,6 +31,8 @@ export function Footer({
   onOpenInspector,
   onOpenAccountOrAuth,
 }: FooterProps) {
+  const isBlogspot = isBlogspotRuntimeHost();
+  const featuredSessions = PYQ_SESSION_PAGES.slice(0, 3);
   return (
     <footer className="bg-[#FFFBF7] dark:bg-[#120F0D] border-t border-[#FED7AA]/70 dark:border-[#352C26] py-10 pb-24 md:pb-10">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -67,6 +73,21 @@ export function Footer({
           >
             Electrostatics Guide
           </a>
+          {featuredSessions.map((cfg) => (
+            <a
+              key={cfg.id}
+              href={isBlogspot ? `/?view=${cfg.blogspotView}` : cfg.routePath}
+              onClick={(e) => {
+                if (onOpenPyqSession) {
+                  e.preventDefault();
+                  onOpenPyqSession(cfg);
+                }
+              }}
+              className="hover:text-[#C2410C] dark:hover:text-[#FB923C] transition-colors"
+            >
+              {cfg.shortLabel}
+            </a>
+          ))}
           <a
             href="/#study-blog"
             onClick={(e) => {

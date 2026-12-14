@@ -1,6 +1,7 @@
 import type { StudyMaterial } from '../src/types.ts';
 import {
   buildBloggerAdSensePages,
+  buildBloggerPyqSessionPages,
   buildBloggerWebsiteHubPages,
 } from '../src/utils/bloggerAdSensePages.ts';
 
@@ -121,10 +122,11 @@ ${labelTags ? `${labelTags}\n` : ''}    <id>tag:blogger.com,1999:blog-jeestudios
       : batchIndex === null || batchIndex === 1;
 
   if (includePages) {
-    // 6 AdSense trust & policy pages + 12 core website subject/archive hub pages -> populates sitemap-pages.xml
+    // 6 AdSense trust pages + 12 core hub pages + 7 dedicated PYQ session pages -> populates sitemap-pages.xml (25 pages)
     const staticAndHubPages = [
       ...buildBloggerAdSensePages(origin),
       ...buildBloggerWebsiteHubPages(origin),
+      ...buildBloggerPyqSessionPages(origin),
     ];
 
     for (const page of staticAndHubPages) {

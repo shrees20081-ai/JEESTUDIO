@@ -220,6 +220,9 @@ export function buildBloggerThemeXml(serverOrigin: string): string {
             <h1 class='jeestudio-boot-title'>JEE Main &amp; Advanced Books, PYQs, Notes &amp; Formula Cards PDF</h1>
             <p class='jeestudio-boot-copy'>Verified Physics, Chemistry, and Mathematics PDFs: H.C. Verma, I.E. Irodov, 2024-2026 solved PYQs, subject notes, and formula sheets.</p>
             <p style='font-size:13px;line-height:1.8;opacity:0.85;'>
+              <a href='/?view=pyq-2026-jan' style='color:#FB923C;margin-right:14px;'>2026 Jan PYQs</a>
+              <a href='/?view=pyq-2026-apr' style='color:#FB923C;margin-right:14px;'>2026 Apr PYQs</a>
+              <a href='/?view=pyq-2025-jan' style='color:#FB923C;margin-right:14px;'>2025 Jan PYQs</a>
               <a href='/?view=electrostatics' style='color:#FB923C;margin-right:14px;'>Electrostatics Guide</a>
               <a href='/?view=about' style='color:#FB923C;margin-right:14px;'>About</a>
               <a href='/?view=editorial-policy' style='color:#FB923C;margin-right:14px;'>Editorial Policy</a>

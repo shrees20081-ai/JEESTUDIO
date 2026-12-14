@@ -16,6 +16,10 @@ test('buildDynamicSitemapXml includes home, electrostatics guide, AdSense trust 
 
   assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/physics\/electrostatics-jee-notes<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/pyq\/jee-main-2026-january-session<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/pyq\/jee-main-2026-april-session<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/pyq\/jee-main-2025-january-session<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/pyq\/jee-advanced-papers<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/materials\/jee-main-2026-january-shift-solved-pyq-pdf<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/materials\/calculus-matrices-probability-jee-notes<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/about<\/loc>/);
@@ -35,6 +39,9 @@ test('buildDynamicSitemapXml supports Blogspot ?view= URLs when blogspotViewMode
 
   assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=electrostatics<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=pyq-2026-jan<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=pyq-2026-apr<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=pyq-2025-jan<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=download&amp;material=electrostatics-jee-notes<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=about<\/loc>/);
   assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=privacy-policy<\/loc>/);

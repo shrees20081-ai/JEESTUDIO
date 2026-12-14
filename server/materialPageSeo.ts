@@ -1,3 +1,4 @@
+import { PYQ_SESSION_PAGES } from '../src/data/pyqSessionPages.ts';
 import type { StudyMaterial } from '../src/types.ts';
 import {
   buildMaterialFaqs,
@@ -59,6 +60,14 @@ export function buildDynamicSitemapXml(
     'weekly',
     '0.95',
   );
+
+  for (const sessionCfg of PYQ_SESSION_PAGES) {
+    pushUrl(
+      useBlogspotViews ? `/?view=${sessionCfg.blogspotView}` : sessionCfg.routePath,
+      'weekly',
+      '0.92',
+    );
+  }
 
   for (const item of materials) {
     if (!item.slug) continue;

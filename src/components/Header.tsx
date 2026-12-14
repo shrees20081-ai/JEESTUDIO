@@ -9,6 +9,7 @@ interface HeaderProps {
   currentRoute:
     | 'home'
     | 'electrostatics'
+    | 'pyq-session'
     | 'signup'
     | 'download'
     | 'admin'

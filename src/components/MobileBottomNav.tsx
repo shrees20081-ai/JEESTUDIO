@@ -6,6 +6,7 @@ interface MobileBottomNavProps {
   currentRoute:
     | 'home'
     | 'electrostatics'
+    | 'pyq-session'
     | 'signup'
     | 'download'
     | 'admin'
