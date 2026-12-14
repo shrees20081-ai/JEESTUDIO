@@ -13,7 +13,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { apiUrl, getConfiguredApiBaseUrl, isBlogspotRuntimeHost, normalizeApiBaseUrl } from '../utils/apiUrl';
-import { buildBloggerAdSensePages } from '../utils/bloggerAdSensePages';
+import {
+  buildBloggerAdSensePages,
+  buildBloggerStarterPosts,
+  buildBloggerWebsiteHubPages,
+} from '../utils/bloggerAdSensePages';
 import { buildBloggerThemeXml } from '../utils/blogspotThemeXml';
 
 interface HealthPayload {
@@ -66,6 +70,10 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
   const blogspotSitemapUrl = `${normalizedBlogspotOrigin}/sitemap.xml`;
   const blogspotPagesSitemapUrl = `${normalizedBlogspotOrigin}/sitemap-pages.xml`;
   const bloggerImportXmlUrl = `${normalizedTargetOrigin}/blogger-seo-import.xml?origin=${encodeURIComponent(normalizedBlogspotOrigin)}`;
+  const bloggerMaxPagesXmlUrl = `${bloggerImportXmlUrl}&includeMaterialsAsPages=1`;
+  const bloggerBatch1XmlUrl = `${bloggerImportXmlUrl}&batch=1&batchSize=45`;
+  const bloggerBatch2XmlUrl = `${bloggerImportXmlUrl}&batch=2&batchSize=45`;
+  const bloggerBatch3XmlUrl = `${bloggerImportXmlUrl}&batch=3&batchSize=45`;
   const bloggerCustomRobotsTxt = useMemo(
     () =>
       [
@@ -155,6 +163,27 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
       window.setTimeout(() => setCopiedKey((prev) => (prev === type ? null : prev)), 2500);
     } catch {
       setCheckError('Clipboard permission blocked by browser. Use the download button instead.');
+    }
+  };
+
+  const copyRichHtml = async (html: string, type: string, notice: string) => {
+    try {
+      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+        const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob([plain], { type: 'text/plain' }),
+          }),
+        ]);
+      } else {
+        await navigator.clipboard.writeText(html);
+      }
+      setCopiedKey(type);
+      onStatusNotice?.(notice);
+      window.setTimeout(() => setCopiedKey((prev) => (prev === type ? null : prev)), 2500);
+    } catch {
+      await copyText(html, type, notice);
     }
   };
 
@@ -448,14 +477,60 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
             </h3>
           </div>
 
-          <a
-            href={bloggerImportXmlUrl}
-            download="jeestudios-blogger-seo-import.xml"
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-xl shadow-xs whitespace-nowrap shrink-0"
-          >
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            Download Blogger SEO Content Pack (.xml)
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={bloggerImportXmlUrl}
+              download="jeestudios-blogger-seo-import.xml"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-xl shadow-xs whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Full SEO Pack (.xml — All Posts &amp; 18 Pages)
+            </a>
+            <a
+              href={bloggerMaxPagesXmlUrl}
+              download="jeestudios-blogger-seo-import-max-pages.xml"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 text-xs font-semibold text-[#C2410C] dark:text-[#FB923C] bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] hover:bg-[#FFEDD5] dark:hover:bg-[#352C26] rounded-xl whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Max Pages Pack (68 Pages + All Posts)
+            </a>
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-2xl bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] space-y-2 text-xs text-[#57534E] dark:text-[#B8ACA3]">
+          <div className="flex items-center gap-2 font-bold text-[#1C1917] dark:text-[#F5F0EB]">
+            <AlertCircle className="w-4 h-4 text-[#EA580C] shrink-0" aria-hidden="true" />
+            Fixing Search Console &ldquo;Missing XML tag&rdquo; on /sitemap.xml &amp; Expanding sitemap-pages.xml
+          </div>
+          <p className="leading-relaxed">
+            Google Blogger builds <span className="font-mono">/sitemap.xml</span> strictly from published <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Posts</strong> and <span className="font-mono">/sitemap-pages.xml</span> strictly from published <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Pages</strong>. When 0 Posts exist, <span className="font-mono">/sitemap.xml</span> is empty (<span className="font-mono">&lt;urlset&gt;&lt;/urlset&gt;</span>) and Search Console reports <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Missing XML tag</strong>. Import the XML pack inside your <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Guest / Incognito Chrome window</strong> (if bulk import throttles, upload in 3 batches below):
+          </p>
+          <div className="flex flex-wrap gap-2 pt-0.5">
+            <a
+              href={bloggerBatch1XmlUrl}
+              download="jeestudios-blogger-seo-import-batch-1.xml"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-lg hover:border-[#EA580C]"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Batch 1 (18 Pages + Posts 1–45)
+            </a>
+            <a
+              href={bloggerBatch2XmlUrl}
+              download="jeestudios-blogger-seo-import-batch-2.xml"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-lg hover:border-[#EA580C]"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Batch 2 (Posts 46–90)
+            </a>
+            <a
+              href={bloggerBatch3XmlUrl}
+              download="jeestudios-blogger-seo-import-batch-3.xml"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-lg hover:border-[#EA580C]"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Batch 3 (Posts 91+)
+            </a>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -632,39 +707,155 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
           </div>
         </div>
 
-        {/* Troubleshooting Blogger Import Permission Error + 1-Click Manual Pages */}
-        <div className="p-4 rounded-2xl bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] space-y-3">
+        {/* Troubleshooting Blogger Import Permission Error + 1-Click Manual Posts & Pages */}
+        <div className="p-4 rounded-2xl bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-[#1C1917] dark:text-[#F5F0EB]">
               <AlertCircle className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-              If Blogger shows &ldquo;You are not allowed to import content to this blog&rdquo;
+              Quick Copy Helpers (If Blogger Blocks XML Import in Guest/Incognito)
+            </div>
+            <span className="text-[11px] font-medium text-[#57534E] dark:text-[#B8ACA3]">
+              Use &ldquo;Copy Rich&rdquo; in Compose view or &ldquo;HTML&rdquo; in &lt;&gt; HTML view
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-[11px] font-bold tracking-wider uppercase text-[#C2410C] dark:text-[#FB923C]">
+              Step A — Starter Posts (Fixes Search Console /sitemap.xml &ldquo;Missing XML tag&rdquo; Instantly)
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              {buildBloggerStarterPosts(normalizedBlogspotOrigin).map((postItem) => (
+                <div
+                  key={postItem.id}
+                  className="flex flex-col justify-between gap-2 p-3 bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-xl"
+                >
+                  <span className="text-xs font-semibold text-[#1C1917] dark:text-[#F5F0EB] line-clamp-2">
+                    {postItem.title}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyRichHtml(
+                          postItem.html,
+                          `rich-${postItem.id}`,
+                          `Copied formatted post "${postItem.title}" — paste into Blogger → Posts → + New Post.`,
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-lg cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" aria-hidden="true" />
+                      {copiedKey === `rich-${postItem.id}` ? 'Copied' : 'Copy Rich'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyText(
+                          postItem.html,
+                          `html-${postItem.id}`,
+                          `Copied raw HTML for post "${postItem.title}" — paste in <> HTML view.`,
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] rounded-lg cursor-pointer"
+                    >
+                      {copiedKey === `html-${postItem.id}` ? 'Copied' : 'HTML'}
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-          <p className="text-xs text-[#57534E] dark:text-[#B8ACA3] leading-relaxed">
-            That error happens when Chrome has multiple Google accounts signed in at once (or on a brand-new Blogger blog).
-            First, open <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Chrome Incognito</strong>, sign in with <strong className="text-[#1C1917] dark:text-[#F5F0EB]">only</strong> the blog owner Google account, and retry <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Import content</strong>. If Blogger still restricts bulk import on a new blog, create the 6 AdSense pages in 60 seconds using <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Blogger → Pages → + New Page (HTML view)</strong>:
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {buildBloggerAdSensePages(normalizedBlogspotOrigin).map((pageItem) => (
-              <button
-                key={pageItem.id}
-                type="button"
-                onClick={() =>
-                  void copyText(
-                    pageItem.html,
-                    `manual-${pageItem.id}`,
-                    `Copied HTML for "${pageItem.title}" — paste into Blogger → Pages → New Page (HTML view).`,
-                  )
-                }
-                className="flex items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-[#1C1917] dark:text-[#F5F0EB] bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] hover:border-[#EA580C] rounded-xl cursor-pointer"
-              >
-                <span className="truncate">{pageItem.title}</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] shrink-0">
-                  <Copy className="w-3 h-3" aria-hidden="true" />
-                  {copiedKey === `manual-${pageItem.id}` ? 'Copied' : 'Copy HTML'}
-                </span>
-              </button>
-            ))}
+
+          <div className="space-y-2">
+            <p className="text-[11px] font-bold tracking-wider uppercase text-[#C2410C] dark:text-[#FB923C]">
+              Step B — 12 Website Hub Pages (Expands sitemap-pages.xml from 6 to 18 Pages)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {buildBloggerWebsiteHubPages(normalizedBlogspotOrigin).map((pageItem) => (
+                <div
+                  key={pageItem.id}
+                  className="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-xl"
+                >
+                  <span className="truncate text-xs font-semibold text-[#1C1917] dark:text-[#F5F0EB]">
+                    {pageItem.title}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyRichHtml(
+                          pageItem.html,
+                          `rich-${pageItem.id}`,
+                          `Copied formatted "${pageItem.title}" — paste into Blogger → Pages → + New Page.`,
+                        )
+                      }
+                      className="px-2 py-1 text-[11px] font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-md cursor-pointer"
+                    >
+                      {copiedKey === `rich-${pageItem.id}` ? 'Copied' : 'Rich'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyText(
+                          pageItem.html,
+                          `html-${pageItem.id}`,
+                          `Copied HTML for "${pageItem.title}" — paste in <> HTML view.`,
+                        )
+                      }
+                      className="px-2 py-1 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] rounded-md cursor-pointer"
+                    >
+                      {copiedKey === `html-${pageItem.id}` ? 'Copied' : 'HTML'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-[11px] font-bold tracking-wider uppercase text-[#57534E] dark:text-[#B8ACA3]">
+              AdSense Policy Pages (6 Core Pages)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {buildBloggerAdSensePages(normalizedBlogspotOrigin).map((pageItem) => (
+                <div
+                  key={pageItem.id}
+                  className="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-[#1C1714] border border-[#FED7AA] dark:border-[#352C26] rounded-xl"
+                >
+                  <span className="truncate text-xs font-semibold text-[#1C1917] dark:text-[#F5F0EB]">
+                    {pageItem.title}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyRichHtml(
+                          pageItem.html,
+                          `rich-${pageItem.id}`,
+                          `Copied formatted "${pageItem.title}" — paste into Blogger → Pages.`,
+                        )
+                      }
+                      className="px-2 py-1 text-[11px] font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-md cursor-pointer"
+                    >
+                      {copiedKey === `rich-${pageItem.id}` ? 'Copied' : 'Rich'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copyText(
+                          pageItem.html,
+                          `manual-${pageItem.id}`,
+                          `Copied HTML for "${pageItem.title}" — paste in <> HTML view.`,
+                        )
+                      }
+                      className="px-2 py-1 text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C] bg-[#FFF7ED] dark:bg-[#261F1B] border border-[#FED7AA] dark:border-[#4A3325] rounded-md cursor-pointer"
+                    >
+                      {copiedKey === `manual-${pageItem.id}` ? 'Copied' : 'HTML'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

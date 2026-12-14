@@ -1395,17 +1395,30 @@ async function startServer(): Promise<void> {
       mergedMaterials.push(item);
     }
 
+    const rawBatch = typeof req.query.batch === 'string' ? Number.parseInt(req.query.batch, 10) : NaN;
+    const rawBatchSize =
+      typeof req.query.batchSize === 'string' ? Number.parseInt(req.query.batchSize, 10) : NaN;
+    const includeMaterialsAsPages =
+      req.query.includeMaterialsAsPages === '1' || req.query.includeMaterialsAsPages === 'true';
+
     const xml = buildBloggerAtomImportXml({
       blogspotOrigin,
       materials: mergedMaterials,
       posts: CURATED_STUDY_POSTS,
+      batch: Number.isFinite(rawBatch) && rawBatch >= 1 ? rawBatch : undefined,
+      batchSize: Number.isFinite(rawBatchSize) && rawBatchSize >= 1 ? rawBatchSize : undefined,
+      includeMaterialsAsPages,
     });
+
+    const batchSuffix =
+      Number.isFinite(rawBatch) && rawBatch >= 1 ? `-batch-${rawBatch}` : '';
+    const pagesSuffix = includeMaterialsAsPages ? '-max-pages' : '';
 
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader(
       'Content-Disposition',
-      'attachment; filename="jeestudios-blogger-seo-import.xml"',
+      `attachment; filename="jeestudios-blogger-seo-import${pagesSuffix}${batchSuffix}.xml"`,
     );
     res.send(xml);
   });

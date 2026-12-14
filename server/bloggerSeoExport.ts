@@ -1,5 +1,8 @@
 import type { StudyMaterial } from '../src/types.ts';
-import { buildBloggerAdSensePages } from '../src/utils/bloggerAdSensePages.ts';
+import {
+  buildBloggerAdSensePages,
+  buildBloggerWebsiteHubPages,
+} from '../src/utils/bloggerAdSensePages.ts';
 
 export interface BloggerStudyPostInput {
   id: string;
@@ -63,6 +66,11 @@ export interface BloggerAtomImportOptions {
   posts: BloggerStudyPostInput[];
   nowIso?: string;
   maxMaterials?: number;
+  batch?: number;
+  batchSize?: number;
+  includePages?: boolean;
+  includeMaterialsAsPages?: boolean;
+  maxMaterialPages?: number;
 }
 
 export function buildBloggerAtomImportXml(options: BloggerAtomImportOptions): string {
@@ -103,49 +111,95 @@ ${labelTags ? `${labelTags}\n` : ''}    <id>tag:blogger.com,1999:blog-jeestudios
   </entry>`);
   };
 
-  // Static AdSense Trust & Policy Pages (automatically indexed under sitemap-pages.xml on Blogger)
-  const staticPages = buildBloggerAdSensePages(origin);
+  const batchIndex =
+    typeof options.batch === 'number' && Number.isFinite(options.batch) && options.batch >= 1
+      ? Math.floor(options.batch)
+      : null;
+  const includePages =
+    typeof options.includePages === 'boolean'
+      ? options.includePages
+      : batchIndex === null || batchIndex === 1;
 
-  for (const page of staticPages) {
-    pushEntry({
-      id: page.id,
-      kind: 'page',
-      title: page.title,
-      html: page.html,
-    });
+  if (includePages) {
+    // 6 AdSense trust & policy pages + 12 core website subject/archive hub pages -> populates sitemap-pages.xml
+    const staticAndHubPages = [
+      ...buildBloggerAdSensePages(origin),
+      ...buildBloggerWebsiteHubPages(origin),
+    ];
+
+    for (const page of staticAndHubPages) {
+      pushEntry({
+        id: page.id,
+        kind: 'page',
+        title: page.title,
+        html: page.html,
+      });
+    }
+
+    if (options.includeMaterialsAsPages) {
+      const pageLimit =
+        typeof options.maxMaterialPages === 'number' && options.maxMaterialPages >= 0
+          ? options.maxMaterialPages
+          : 50;
+      for (const item of options.materials.slice(0, pageLimit)) {
+        const materialHref = `${origin}/?view=download&amp;material=${encodeURIComponent(item.slug)}`;
+        const topicsHtml = item.topics.length
+          ? `<ul>${item.topics.map((t) => `<li>${escapeXmlText(t)}</li>`).join('')}</ul>`
+          : '';
+        pushEntry({
+          id: `page-material-${item.slug}`,
+          kind: 'page',
+          title: item.title,
+          html: `<p><strong>Subject:</strong> ${escapeXmlText(item.subject)} · <strong>Track:</strong> ${escapeXmlText(item.examTrack)} · <strong>Format:</strong> ${escapeXmlText(item.materialType)} (${item.pageCount} pages, ${escapeXmlText(item.fileSizeLabel)})</p>
+<p>${escapeXmlText(item.summary)}</p>
+${topicsHtml}
+<p><a href="${materialHref}">Open &amp; Download Verified PDF Pack in JEESTUDIO Library →</a></p>`,
+        });
+      }
+    }
   }
 
-  // Flagship Electrostatics Guide Post
-  pushEntry({
-    id: 'post-electrostatics-guide',
-    kind: 'post',
-    title: 'Electrostatics Class 12 JEE Notes, Gauss Law Formulas & Solved PYQs (2024–2026)',
-    labels: ['Physics', 'JEE Main', 'JEE Advanced', 'Notes'],
-    html: `<p>Master Class 12 Electrostatics for JEE Main &amp; JEE Advanced with vector Coulomb's Law, Gauss's Law symmetry shortcuts, conducting vs solid sphere E(r)/V(r) curves, electric dipole torque, and solved PYQs.</p>
-<p><a href="${origin}/?view=electrostatics">Open Interactive Electrostatics Guide &amp; PDF →</a></p>`,
-  });
-
-  // Curated Study Strategy Posts
-  for (const post of options.posts) {
-    const paragraphsHtml = post.paragraphs.map((p: string) => `<p>${escapeXmlText(p)}</p>`).join('\n');
+  // Only emit flagship + strategy blog posts on full export or batch 1
+  if (batchIndex === null || batchIndex === 1) {
     pushEntry({
-      id: `post-blog-${post.id}`,
+      id: 'post-electrostatics-guide',
       kind: 'post',
-      title: post.title,
-      labels: [post.category, 'JEE Strategy'],
-      html: `<p><em>${escapeXmlText(post.category)} · ${escapeXmlText(post.readTime)}</em></p>
+      title: 'Electrostatics Class 12 JEE Notes, Gauss Law Formulas & Solved PYQs (2024–2026)',
+      labels: ['Physics', 'JEE Main', 'JEE Advanced', 'Notes'],
+      html: `<p>Master Class 12 Electrostatics for JEE Main &amp; JEE Advanced with vector Coulomb's Law, Gauss's Law symmetry shortcuts, conducting vs solid sphere E(r)/V(r) curves, electric dipole torque, and solved PYQs.</p>
+<p><a href="${origin}/?view=electrostatics">Open Interactive Electrostatics Guide &amp; PDF →</a></p>`,
+    });
+
+    for (const post of options.posts) {
+      const paragraphsHtml = post.paragraphs.map((p: string) => `<p>${escapeXmlText(p)}</p>`).join('\n');
+      pushEntry({
+        id: `post-blog-${post.id}`,
+        kind: 'post',
+        title: post.title,
+        labels: [post.category, 'JEE Strategy'],
+        html: `<p><em>${escapeXmlText(post.category)} · ${escapeXmlText(post.readTime)}</em></p>
 <p>${escapeXmlText(post.excerpt)}</p>
 ${paragraphsHtml}
 <p><a href="${origin}/#library">Browse Verified JEE Study PDFs on JEESTUDIO →</a></p>`,
-    });
+      });
+    }
   }
 
-  // Cap imported materials by default to stay well below Blogger's anti-spam daily import threshold
-  const maxMaterials =
+  // Export ALL catalog materials by default (or a clean slice when ?batch=&batchSize= is requested)
+  const cappedMaterials =
     typeof options.maxMaterials === 'number' && options.maxMaterials >= 0
-      ? options.maxMaterials
-      : 15;
-  const selectedMaterials = options.materials.slice(0, maxMaterials);
+      ? options.materials.slice(0, options.maxMaterials)
+      : options.materials;
+
+  const selectedMaterials = (() => {
+    if (batchIndex === null) return cappedMaterials;
+    const size =
+      typeof options.batchSize === 'number' && options.batchSize > 0
+        ? Math.floor(options.batchSize)
+        : 45;
+    const start = (batchIndex - 1) * size;
+    return cappedMaterials.slice(start, start + size);
+  })();
 
   for (const item of selectedMaterials) {
     const materialHref = `${origin}/?view=download&amp;material=${encodeURIComponent(item.slug)}`;
