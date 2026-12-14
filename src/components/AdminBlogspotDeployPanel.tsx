@@ -367,8 +367,12 @@ export function AdminBlogspotDeployPanel({ onStatusNotice }: AdminBlogspotDeploy
                 Step 1: Deploy Backend on Render
               </div>
               <ol className="text-xs text-[#57534E] dark:text-[#B8ACA3] space-y-1.5 list-decimal pl-4 leading-relaxed">
-                <li>Push or sync the updated codebase to your Render Web Service repository and trigger a deploy (<span className="font-mono">npm run build</span> + <span className="font-mono">npm start</span>).</li>
-                <li>In Render Environment Variables, add <span className="font-mono">SUPABASE_URL</span>, <span className="font-mono">SUPABASE_ANON_KEY</span>, <span className="font-mono">SUPABASE_SERVICE_ROLE_KEY</span>, <span className="font-mono">GROQ_API_KEY</span> / <span className="font-mono">GROQ_API_KEYS</span>, plus <span className="font-mono">ADMIN_USERNAME</span> and <span className="font-mono">ADMIN_PASSWORD</span>.</li>
+                <li>
+                  In Render → <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Settings</strong>, set <strong className="text-[#1C1917] dark:text-[#F5F0EB]">Language = Node</strong> (never Go), Build Command <span className="font-mono">npm install --legacy-peer-deps &amp;&amp; npm run build</span>, and Start Command <span className="font-mono">npm start</span> (or deploy using Blueprint <span className="font-mono">render.yaml</span>).
+                </li>
+                <li>
+                  In Render Environment Variables, add <span className="font-mono">SUPABASE_URL</span>, <span className="font-mono">SUPABASE_ANON_KEY</span>, <span className="font-mono">SUPABASE_SERVICE_ROLE_KEY</span>, <span className="font-mono">GEMINI_API_KEY</span> / <span className="font-mono">GEMINI_API_KEYS</span>, plus <span className="font-mono">ADMIN_USERNAME</span> and <span className="font-mono">ADMIN_PASSWORD</span>.
+                </li>
               </ol>
             </div>
 
