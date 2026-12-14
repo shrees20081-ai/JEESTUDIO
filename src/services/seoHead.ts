@@ -6,7 +6,7 @@ import {
   JEESTUDIO_ENTITY_BOILERPLATE,
 } from '../data/electrostaticsData';
 import { SeoAuditSnapshot, StudyMaterial } from '../types';
-import { assetUrl } from '../utils/apiUrl';
+import { assetUrl, isBlogspotRuntimeHost } from '../utils/apiUrl';
 
 const DEFAULT_TITLE = 'JEE Books, PYQs, Notes & Formula Cards PDF | JEESTUDIO';
 const DEFAULT_DESCRIPTION =
@@ -19,13 +19,57 @@ function setMetaContent(selector: string, content: string): void {
   }
 }
 
+const BLOGSPOT_VIEW_MAP: Record<string, string> = {
+  '/physics/electrostatics-jee-notes': 'electrostatics',
+  '/about': 'about',
+  '/editorial-policy': 'editorial-policy',
+  '/contact': 'contact',
+  '/privacy-policy': 'privacy-policy',
+  '/terms': 'terms',
+  '/disclaimer': 'disclaimer',
+  '/signup': 'signup',
+  '/admin': 'admin',
+};
+
+export function resolveCanonicalHrefForRuntime(
+  origin: string,
+  pathname: string,
+  materialSlug?: string,
+  customPath?: string,
+  isBlogspotHost = false,
+): string {
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  const pathPart = customPath || pathname || '/';
+  if (!isBlogspotHost) {
+    const baseHref = `${cleanOrigin}${pathPart}`;
+    return materialSlug
+      ? `${baseHref}?material=${encodeURIComponent(materialSlug)}`
+      : baseHref;
+  }
+
+  if (materialSlug) {
+    return `${cleanOrigin}/?view=download&material=${encodeURIComponent(materialSlug)}`;
+  }
+  if (pathPart.startsWith('/materials/')) {
+    const slug = pathPart.slice('/materials/'.length);
+    return `${cleanOrigin}/?view=download&material=${slug}`;
+  }
+  const mappedView = BLOGSPOT_VIEW_MAP[pathPart];
+  if (mappedView) {
+    return `${cleanOrigin}/?view=${mappedView}`;
+  }
+  return `${cleanOrigin}/`;
+}
+
 export function syncCanonicalUrl(materialSlug?: string, customPath?: string): string {
   if (typeof window === 'undefined') return '';
-  const pathPart = customPath || window.location.pathname;
-  const baseHref = `${window.location.origin}${pathPart}`;
-  const canonicalHref = materialSlug
-    ? `${baseHref}?material=${encodeURIComponent(materialSlug)}`
-    : baseHref;
+  const canonicalHref = resolveCanonicalHrefForRuntime(
+    window.location.origin,
+    window.location.pathname,
+    materialSlug,
+    customPath,
+    isBlogspotRuntimeHost(),
+  );
   let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
   if (!link) {
     link = document.createElement('link');
@@ -33,6 +77,7 @@ export function syncCanonicalUrl(materialSlug?: string, customPath?: string): st
     document.head.appendChild(link);
   }
   link.href = canonicalHref;
+  setMetaContent('meta[property="og:url"]', canonicalHref);
   return canonicalHref;
 }
 
@@ -64,7 +109,7 @@ export function updateElectrostaticsGuideSeoContext(): void {
           description: JEESTUDIO_ENTITY_BOILERPLATE,
           url: window.location.origin,
           sameAs: [
-            'https://jeegstudio.blogspot.com',
+            'https://jeestudios.blogspot.com',
             'https://www.youtube.com/@jeestudio-jee',
             'https://t.me/jeestudio_official',
             'https://www.instagram.com/jeestudio.jee',
@@ -217,7 +262,7 @@ export function updateAboutSeoContext(): void {
         name: 'JEESTUDIO',
         email: 'webpro.devolopers@gmail.com',
         url: window.location.origin,
-        sameAs: ['https://jeegstudio.blogspot.com'],
+        sameAs: ['https://jeestudios.blogspot.com'],
       },
     },
     null,

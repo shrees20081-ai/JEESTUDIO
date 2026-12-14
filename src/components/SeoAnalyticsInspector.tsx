@@ -12,6 +12,7 @@ import {
 } from '../services/ga4';
 import { captureSeoAuditSnapshot } from '../services/seoHead';
 import { Ga4EventEntry, SeoAuditSnapshot, WebVitalsSnapshot } from '../types';
+import { apiUrl, isBlogspotRuntimeHost } from '../utils/apiUrl';
 
 interface SeoAnalyticsInspectorProps {
   open: boolean;
@@ -245,7 +246,11 @@ export function SeoAnalyticsInspector({ open, onClose }: SeoAnalyticsInspectorPr
                         <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
                       <a
-                        href="/sitemap.xml?download=1"
+                        href={apiUrl(
+                          isBlogspotRuntimeHost()
+                            ? `/sitemap.xml?origin=${encodeURIComponent(window.location.origin)}&mode=blogspot&download=1`
+                            : '/sitemap.xml?download=1',
+                        )}
                         download="sitemap.xml"
                         className="inline-flex items-center gap-1 font-semibold text-[#C2410C] dark:text-[#FB923C] hover:underline"
                       >
@@ -257,6 +262,11 @@ export function SeoAnalyticsInspector({ open, onClose }: SeoAnalyticsInspectorPr
                   <p className="font-mono text-[#1C1917] dark:text-[#F5F0EB] break-all">
                     {typeof window !== 'undefined' ? `${window.location.origin}/sitemap.xml` : '/sitemap.xml'}
                   </p>
+                  {isBlogspotRuntimeHost() && (
+                    <p className="font-mono text-[#57534E] dark:text-[#B8ACA3] break-all">
+                      Pages Sitemap: {window.location.origin}/sitemap-pages.xml
+                    </p>
+                  )}
                 </div>
               </div>
 

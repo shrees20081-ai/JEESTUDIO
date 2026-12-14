@@ -106,7 +106,7 @@ import {
   slicePdfForGemini,
   testGeminiApiKeyLive,
 } from './server/geminiAutofillClient.ts';
-import { JEE_MATERIALS } from './src/data/jeeMaterialsData.ts';
+import { CURATED_STUDY_POSTS, JEE_MATERIALS } from './src/data/jeeMaterialsData.ts';
 import type { StudyMaterial } from './src/types.ts';
 import {
   buildDynamicRobotsTxt,
@@ -115,6 +115,7 @@ import {
   injectStaticPageSeoHtml,
   type SitemapMaterialEntry,
 } from './server/materialPageSeo.ts';
+import { buildBloggerAtomImportXml } from './server/bloggerSeoExport.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1281,7 +1282,7 @@ async function startServer(): Promise<void> {
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Access-Control-Allow-Origin', '*');
     if (req.query.download === '1') {
-      res.setHeader('Content-Disposition', 'attachment; filename="jeegstudio-blogspot-theme.xml"');
+      res.setHeader('Content-Disposition', 'attachment; filename="jeestudios-blogspot-theme.xml"');
     }
     res.send(xml);
   });
@@ -1351,12 +1352,61 @@ async function startServer(): Promise<void> {
       entries.push({ slug: item.slug });
     }
 
-    const xml = buildDynamicSitemapXml(serverOrigin, entries);
+    const requestedOrigin = typeof req.query.origin === 'string' ? req.query.origin : undefined;
+    const targetOrigin = requestedOrigin
+      ? sanitizeEmbedOrigin(requestedOrigin, serverOrigin)
+      : serverOrigin;
+    const blogspotViewMode = req.query.mode === 'blogspot';
+
+    const xml = buildDynamicSitemapXml(targetOrigin, entries, { blogspotViewMode });
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
     if (req.query.download === '1') {
       res.setHeader('Content-Disposition', 'attachment; filename="sitemap.xml"');
     }
+    res.send(xml);
+  });
+
+  app.get('/blogger-seo-import.xml', async (req, res) => {
+    const requestedOrigin = typeof req.query.origin === 'string' ? req.query.origin : undefined;
+    const blogspotOrigin = sanitizeEmbedOrigin(requestedOrigin, 'https://jeestudios.blogspot.com');
+    const localItems = readJsonFile<ServerMaterialRecord[]>(MATERIALS_FILE, []);
+    const localDeleted = new Set(readJsonFile<string[]>(DELETED_MATERIALS_FILE, []));
+    const supabaseCatalog = await supabaseStore.listMaterials();
+    const deletedSet = new Set([
+      ...localDeleted,
+      ...(supabaseCatalog?.deletedIds || []),
+    ]);
+
+    const mergedMaterials: StudyMaterial[] = [];
+    const seenSlugs = new Set<string>();
+
+    for (const rec of [...(supabaseCatalog?.materials || []), ...localItems]) {
+      if (deletedSet.has(rec.materialId)) continue;
+      const converted = toStudyMaterialFromServerRecord(rec);
+      if (seenSlugs.has(converted.slug)) continue;
+      seenSlugs.add(converted.slug);
+      mergedMaterials.push(converted);
+    }
+
+    for (const item of JEE_MATERIALS) {
+      if (deletedSet.has(item.id) || seenSlugs.has(item.slug)) continue;
+      seenSlugs.add(item.slug);
+      mergedMaterials.push(item);
+    }
+
+    const xml = buildBloggerAtomImportXml({
+      blogspotOrigin,
+      materials: mergedMaterials,
+      posts: CURATED_STUDY_POSTS,
+    });
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="jeestudios-blogger-seo-import.xml"',
+    );
     res.send(xml);
   });
 

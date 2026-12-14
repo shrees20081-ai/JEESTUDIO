@@ -28,11 +28,17 @@ export interface SitemapMaterialEntry {
   updatedAt?: string;
 }
 
+export interface SitemapBuildOptions {
+  blogspotViewMode?: boolean;
+}
+
 export function buildDynamicSitemapXml(
   siteOrigin: string,
   materials: SitemapMaterialEntry[],
+  options?: SitemapBuildOptions,
 ): string {
   const origin = siteOrigin.replace(/\/+$/, '');
+  const useBlogspotViews = Boolean(options?.blogspotViewMode);
   const seen = new Set<string>();
   const urls: string[] = [];
 
@@ -48,19 +54,26 @@ export function buildDynamicSitemapXml(
   };
 
   pushUrl('/', 'weekly', '1.0');
-  pushUrl('/physics/electrostatics-jee-notes', 'weekly', '0.95');
+  pushUrl(
+    useBlogspotViews ? '/?view=electrostatics' : '/physics/electrostatics-jee-notes',
+    'weekly',
+    '0.95',
+  );
 
   for (const item of materials) {
     if (!item.slug) continue;
-    pushUrl(getCanonicalMaterialPath(item.slug), 'weekly', '0.9', item.updatedAt);
+    const itemPath = useBlogspotViews
+      ? `/?view=download&material=${encodeURIComponent(item.slug)}`
+      : getCanonicalMaterialPath(item.slug);
+    pushUrl(itemPath, 'weekly', '0.9', item.updatedAt);
   }
 
-  pushUrl('/about', 'monthly', '0.75');
-  pushUrl('/editorial-policy', 'monthly', '0.75');
-  pushUrl('/contact', 'monthly', '0.7');
-  pushUrl('/privacy-policy', 'monthly', '0.65');
-  pushUrl('/terms', 'monthly', '0.65');
-  pushUrl('/disclaimer', 'monthly', '0.65');
+  pushUrl(useBlogspotViews ? '/?view=about' : '/about', 'monthly', '0.75');
+  pushUrl(useBlogspotViews ? '/?view=editorial-policy' : '/editorial-policy', 'monthly', '0.75');
+  pushUrl(useBlogspotViews ? '/?view=contact' : '/contact', 'monthly', '0.7');
+  pushUrl(useBlogspotViews ? '/?view=privacy-policy' : '/privacy-policy', 'monthly', '0.65');
+  pushUrl(useBlogspotViews ? '/?view=terms' : '/terms', 'monthly', '0.65');
+  pushUrl(useBlogspotViews ? '/?view=disclaimer' : '/disclaimer', 'monthly', '0.65');
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }

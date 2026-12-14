@@ -26,6 +26,20 @@ test('buildDynamicSitemapXml includes home, electrostatics guide, AdSense trust 
   assert.match(xml, /<loc>https:\/\/jeestudio\.onrender\.com\/disclaimer<\/loc>/);
 });
 
+test('buildDynamicSitemapXml supports Blogspot ?view= URLs when blogspotViewMode is enabled', () => {
+  const xml = buildDynamicSitemapXml(
+    'https://jeestudios.blogspot.com',
+    [{ slug: 'electrostatics-jee-notes', updatedAt: '2026-12-14' }],
+    { blogspotViewMode: true },
+  );
+
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=electrostatics<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=download&amp;material=electrostatics-jee-notes<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=about<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/jeestudios\.blogspot\.com\/\?view=privacy-policy<\/loc>/);
+});
+
 test('buildDynamicRobotsTxt allows Googlebot + Mediapartners-Google and outputs absolute Sitemap URL', () => {
   const robots = buildDynamicRobotsTxt('https://jeestudio.onrender.com/');
   assert.match(robots, /User-agent: Mediapartners-Google\nAllow: \//);

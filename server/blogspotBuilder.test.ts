@@ -61,6 +61,7 @@ test('buildBloggerThemeXml emits valid Blogger XML with preconnect, preload, non
   assert.ok(xml.includes("<b:section id='adsense-bottom'"));
   assert.ok(xml.includes("<b:section id='main'"));
   assert.ok(xml.includes("src='https://jeestudio.onrender.com/blogspot-embed.js'"));
+  assert.ok(xml.includes("<script crossorigin='anonymous' defer='defer' src='https://jeestudio.onrender.com/blogspot-embed.js'></script>"));
 });
 
 test('sanitizeEmbedOrigin accepts https origins and localhost, rejecting unsafe schemes', () => {

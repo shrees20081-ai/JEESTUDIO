@@ -1,7 +1,7 @@
 export const BLOGSPOT_FAVICON_PATH = '/assets/aistudio/Favicon_4ba78456.png';
 
 export function buildBloggerThemeXml(serverOrigin: string): string {
-  const cleanOrigin = (serverOrigin || 'https://jeestudio.onrender.com').replace(/\/+$/, '');
+  const cleanOrigin = (serverOrigin || 'https://jeestudio-backend.onrender.com').replace(/\/+$/, '');
   const faviconUrl = `${cleanOrigin}${BLOGSPOT_FAVICON_PATH}`;
 
   return `<?xml version="1.0" encoding="UTF-8" ?>
@@ -20,6 +20,39 @@ export function buildBloggerThemeXml(serverOrigin: string): string {
     <link href='${faviconUrl}' rel='shortcut icon' type='image/png'/>
     <link href='${faviconUrl}' rel='apple-touch-icon'/>
     <title><data:blog.pageTitle/></title>
+    <b:if cond='data:blog.pageType == &quot;index&quot; and data:blog.searchQuery == &quot;&quot; and data:blog.searchLabel == &quot;&quot;'>
+      <meta content='Download JEE Main &amp; Advanced books, 2024-2026 Jan &amp; Apr shift solved PYQs, subject-wise PCM notes, sample papers, and formula cards PDF on JEESTUDIO.' name='description'/>
+      <meta content='JEESTUDIO, JEE Main 2026 PYQ PDF, JEE Main 2025 2024 Jan April shift solved PDF, JEE Advanced solved PDF, JEE Physics Chemistry Mathematics notes' name='keywords'/>
+      <meta content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' name='robots'/>
+      <meta content='website' property='og:type'/>
+      <meta content='JEESTUDIO' property='og:site_name'/>
+      <meta content='JEE Books, PYQs, Notes &amp; Formula Cards PDF | JEESTUDIO' property='og:title'/>
+      <meta content='Download verified JEE Main &amp; Advanced study PDFs across Physics, Chemistry, and Mathematics: H.C. Verma, I.E. Irodov, 2024-2026 solved PYQs, notes, and formula cards.' property='og:description'/>
+      <meta content='${cleanOrigin}/src/assets/images/hero_orange_study_hub_1797075223398.jpg' property='og:image'/>
+      <meta content='summary_large_image' name='twitter:card'/>
+      <meta content='JEE Books, PYQs, Notes &amp; Formula Cards PDF | JEESTUDIO' name='twitter:title'/>
+      <meta content='Download verified JEE Main &amp; Advanced study PDFs across Physics, Chemistry, and Mathematics.' name='twitter:description'/>
+      <meta content='${cleanOrigin}/src/assets/images/hero_orange_study_hub_1797075223398.jpg' name='twitter:image'/>
+      <script type='application/ld+json'>
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "EducationalOrganization",
+              "name": "JEESTUDIO",
+              "url": "https://jeestudios.blogspot.com/",
+              "email": "webpro.devolopers@gmail.com",
+              "description": "Independent JEE Main and JEE Advanced study archive for Physics, Chemistry, and Mathematics PDFs, 2024-2026 solved PYQs, notes, and formula cards."
+            },
+            {
+              "@type": "WebSite",
+              "name": "JEESTUDIO",
+              "url": "https://jeestudios.blogspot.com/"
+            }
+          ]
+        }
+      </script>
+    </b:if>
     <meta content='#120F0D' name='theme-color'/>
     <link href='https://fonts.googleapis.com' rel='preconnect'/>
     <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
@@ -185,11 +218,20 @@ export function buildBloggerThemeXml(serverOrigin: string): string {
           <div class='jeestudio-boot-hero'>
             <p class='jeestudio-boot-kicker'>Free JEE Study Library · Main &amp; Advanced (PCM)</p>
             <h1 class='jeestudio-boot-title'>JEE Main &amp; Advanced Books, PYQs, Notes &amp; Formula Cards PDF</h1>
-            <p class='jeestudio-boot-copy'>Connecting to JEESTUDIO verified Physics, Chemistry, and Mathematics archive...</p>
+            <p class='jeestudio-boot-copy'>Verified Physics, Chemistry, and Mathematics PDFs: H.C. Verma, I.E. Irodov, 2024-2026 solved PYQs, subject notes, and formula sheets.</p>
+            <p style='font-size:13px;line-height:1.8;opacity:0.85;'>
+              <a href='/?view=electrostatics' style='color:#FB923C;margin-right:14px;'>Electrostatics Guide</a>
+              <a href='/?view=about' style='color:#FB923C;margin-right:14px;'>About</a>
+              <a href='/?view=editorial-policy' style='color:#FB923C;margin-right:14px;'>Editorial Policy</a>
+              <a href='/?view=privacy-policy' style='color:#FB923C;margin-right:14px;'>Privacy Policy</a>
+              <a href='/?view=terms' style='color:#FB923C;margin-right:14px;'>Terms</a>
+              <a href='/?view=disclaimer' style='color:#FB923C;margin-right:14px;'>Disclaimer</a>
+              <a href='/sitemap.xml' style='color:#FB923C;'>Sitemap</a>
+            </p>
           </div>
         </div>
       </div>
-      <script defer='defer' src='${cleanOrigin}/blogspot-embed.js'></script>
+      <script crossorigin='anonymous' defer='defer' src='${cleanOrigin}/blogspot-embed.js'></script>
     <b:else/>
       <!-- Native Blogger SEO Articles, Search Archive & Pages (full HTML + AdSense) -->
       <header class='jeestudio-blog-topbar'>
