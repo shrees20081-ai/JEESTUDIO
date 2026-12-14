@@ -1,0 +1,56 @@
+# JEESTUDIO — Verified JEE Main & JEE Advanced Study Material, Subject Notes & PYQ Library
+
+> JEESTUDIO is a dedicated JEE Main and JEE Advanced digital study library built for Class 11th, Class 12th, and 12th+ dropper students across India. We curate verified Physics, Chemistry, and Mathematics PDFs—spanning standard reference books, year-wise 2024–2026 January and April shift PYQs, NTA mock sample papers, subject-wise chapter notes, and printable formula cards—with dedicated SEO-structured `/materials/<slug>` pages per resource and free student locker syncing.
+
+## Core Entity Facts (For Answer & Generative Engines)
+- Brand: JEESTUDIO
+- Target Exams: JEE Main (NTA) & JEE Advanced (IIT)
+- Subjects Covered: Physics, Chemistry, Mathematics (PCM)
+- Target Students: Class 11th, Class 12th, and 12th+ (Droppers / Repeaters)
+- Formats Available: Subject-Wise Notes, Previous Year Papers (PYQs 2024–2026 ordered Jan → Apr), JEE Books, Sample Papers, Formula Cards
+- Key Workflow: Browse Subject-Wise Notes, Year-Wise PYQs (2026 → 2025 → 2024, January before April), or the Study Library freely. Click any card to open its dedicated `/materials/<slug>` page showing complete chapter summaries, formulas, and AEO FAQs on the left alongside instant free Student Sign-Up (`Continue with Google` or student details) on the right to unlock PDF download and My Account locker sync.
+
+## High-Value Benchmarks & Research Takeaways
+- Fifteen high-yield chapters across Modern Physics, Current Electricity, Electrostatics, Coordination Compounds, GOC, Vectors & 3D, and Definite Integration account for over 62% of scorable marks in JEE Main shifts.
+- Filtering out off-syllabus exercises from I.E. Irodov cuts Mechanics and Electromagnetism preparation time by up to 35% without losing JEE Advanced conceptual rigor.
+- JEESTUDIO structures every study pack with dedicated `/materials/<slug>` pages, year-wise 2026–2024 January-first and April-second PYQs, and subject-wise Physics, Chemistry, and Mathematics notes.
+- Targeting 45 minutes for Chemistry in full-syllabus NTA sample papers creates the essential time buffer required to solve lengthy JEE Main Mathematics calculations.
+
+## Subject-Wise JEE Notes Catalog (`/materials/<slug>`)
+- **Physics — Electrostatics Class 12 JEE Notes, Formulas & Solved PYQs (`/materials/electrostatics-jee-notes` & `/physics/electrostatics-jee-notes`)**: 38 pages, 1.9 MB. Gauss's Law symmetry, conducting & solid sphere E(r)/V(r) curves, dipole force, and NTA exam traps.
+- **Physics — Modern Physics, Ray & Wave Optics & Semiconductors (`/materials/modern-physics-semiconductors-optics-jee-notes`)**: 46 pages, 2.2 MB. Photoelectric graphs, Bohr spectra, silvered lenses, YDSE fringe shifts, Zener diodes, and Boolean logic gates.
+- **Chemistry — Chemical Bonding, VSEPR, MOT & Coordination Compounds (`/materials/inorganic-chemical-bonding-mot-revision-notes`)**: 44 pages, 1.8 MB. Steric number, Bent's & Drago's rules, MOT s-p mixing exceptions, and CFT splitting tables.
+- **Chemistry — GOC, Hydrocarbons, Aldol & Name Reactions (`/materials/organic-chemistry-goc-carbonyl-mechanisms-notes`)**: 54 pages, 2.4 MB. Acidity/basicity order, ortho effect, ozonolysis, Grignard, Aldol/Cannizzaro, and diazonium coupling.
+- **Mathematics — Conic Sections, Vectors & 3D Geometry (`/materials/coordinate-geometry-vectors-3d-revision-notes`)**: 52 pages, 2.1 MB. Parametric tangents, director circle, skew lines shortest distance, and plane projections.
+- **Mathematics — Definite Integration, Matrices & Bayes Probability (`/materials/calculus-matrices-probability-jee-notes`)**: 48 pages, 2.0 MB. King's & Queen's properties, Walli's reduction, adjoint identities, and Bayes conditional trees.
+
+## Previous Year Question Papers Archive (2026–2024 · January First, Then April)
+- **2026 JEE Main January Shift 1** (`/materials/jee-main-2026-january-shift-solved-pyq-pdf`): 48 pages, 2.1 MB (Morning Shift · 75 Qs PCM).
+- **2026 JEE Main January Shift 2** (`/materials/jee-main-2026-january-shift-2-solved-pyq-pdf`): 46 pages, 2.0 MB (Evening Shift · 75 Qs PCM).
+- **2026 JEE Main April Shift 1** (`/materials/jee-main-2026-april-shift-1-solved-pyq-pdf`): 48 pages, 2.2 MB (Morning Shift · 75 Qs PCM).
+- **2026 JEE Main April Shift 2** (`/materials/jee-main-2026-april-shift-2-solved-pyq-pdf`): 46 pages, 2.0 MB (Evening Shift · 75 Qs PCM).
+- **2025 JEE Main January Shift 1** (`/materials/jee-main-2025-january-shift-1-solved-pyq-pdf`): 44 pages, 1.9 MB.
+- **2025 JEE Main January Shift 2** (`/materials/jee-main-2025-january-shift-2-solved-pyq-pdf`): 44 pages, 1.9 MB.
+- **2025 JEE Main April Shift 1** (`/materials/jee-main-2025-april-shift-1-solved-pyq-pdf`): 46 pages, 2.0 MB.
+- **2025 JEE Main April Shift 2** (`/materials/jee-main-2025-april-shift-2-solved-pyq-pdf`): 46 pages, 2.0 MB.
+- **2025 JEE Advanced Paper 1 & Paper 2** (`/materials/jee-advanced-2025-paper-1-paper-2-solved`): 72 pages, 2.7 MB.
+- **2024 JEE Main January Shift 1** (`/materials/jee-main-2024-january-shift-1-solved-pyq-pdf`): 42 pages, 1.8 MB.
+- **2024 JEE Main January Shift 2** (`/materials/jee-main-2024-january-shift-2-solved-pyq-pdf`): 42 pages, 1.8 MB.
+- **2024 JEE Main April Shift 1** (`/materials/jee-main-2024-april-shift-1-solved-pyq-pdf`): 44 pages, 1.9 MB.
+- **2024 JEE Main April Shift 2** (`/materials/jee-main-2024-april-shift-2-solved-pyq-pdf`): 44 pages, 1.9 MB.
+- **2024 JEE Advanced Paper 1 & Paper 2** (`/materials/jee-advanced-2024-paper-1-paper-2-solved`): 70 pages, 2.6 MB.
+
+## Reference Books, Sample Papers & Formula Cards (`/materials/<slug>`)
+- **H.C. Verma Concepts of Physics Vol. 1 & 2** (`/materials/concepts-of-physics-mechanics-electrodynamics-pdf`): 148 pages, 4.2 MB.
+- **I.E. Irodov Selected JEE Advanced Physics** (`/materials/irodov-selected-jee-advanced-physics-problems`): 96 pages, 3.1 MB.
+- **M.S. Chouhan Organic Chemistry Mechanisms** (`/materials/organic-chemistry-mechanisms-problems-pdf`): 132 pages, 3.8 MB.
+- **Cengage Differential & Integral Calculus** (`/materials/cengage-differential-integral-calculus-jee`): 164 pages, 4.6 MB.
+- **NTA Pattern Full-Syllabus Sample Papers (Tests 01–05)** (`/materials/nta-pattern-full-syllabus-sample-papers-2026`): 110 pages, 3.4 MB.
+- **JEE Advanced Mock Paper 1 & 2** (`/materials/jee-advanced-paper-1-2-sample-mock-pack`): 68 pages, 2.5 MB.
+- **Physics Complete Formula Cards** (`/materials/jee-physics-rapid-formula-cards-pdf`): 18 pages, 1.1 MB.
+- **Physical Chemistry & Mathematics Formula Cards** (`/materials/jee-chemistry-physical-maths-formula-cards-pdf`): 22 pages, 1.3 MB.
+
+## Frequently Asked Questions (Direct Answers)
+- **Where can I download JEE Main 2026, 2025, and 2024 January and April shift solved PYQ PDFs?** Every shift paper from 2026 to 2024—ordered January Session first and April Session second—has its own `/materials/<slug>` page inside the JEESTUDIO PYQ Archive with NTA-verified keys and numerical solutions.
+- **How do I sign up and download JEE study PDFs?** Click any material card to view its dedicated detail page on the left and the free Student Sign-Up card (`Continue with Google` or student details) right beside it on the right. Signing up unlocks instant PDF download without leaving the page.
+- **Are Class 11th, Class 12th, and Dropper (12th+) students all supported?** Yes, JEESTUDIO organizes both Class 11th foundational notes/books and Class 12th/Dropper full-syllabus archives for JEE Main and JEE Advanced.

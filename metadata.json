@@ -1,0 +1,8 @@
+{
+  "name": "Remix JEESTUDIO",
+  "description": "JEE Main and Advanced PDF study material library for Physics, Chemistry, and Mathematics—books, previous year papers, sample papers, notes, and formula cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

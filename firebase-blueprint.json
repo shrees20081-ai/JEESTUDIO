@@ -1,0 +1,502 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified administrator account record stored under admins/{adminUid}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AdminMaterial": {
+      "title": "AdminMaterial",
+      "description": "Study material uploaded via the JEESTUDIO Admin Panel stored under materials/{materialId}.",
+      "type": "object",
+      "properties": {
+        "materialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "materialType": {
+          "type": "string",
+          "enum": [
+            "JEE Books",
+            "Previous Year Papers",
+            "Sample Papers",
+            "Notes",
+            "Formula Cards"
+          ],
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Mathematics", "All"],
+          "maxLength": 30
+        },
+        "examTrack": {
+          "type": "string",
+          "enum": ["JEE Main", "JEE Advanced", "Both"],
+          "maxLength": 30
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Public content review / highlights lines displayed on material page."
+        },
+        "chapterRows": {
+          "type": "array",
+          "description": "Chapter table entries (volume and list of chapters)."
+        },
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "dateUploaded": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 25
+        },
+        "externalUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^https?://.*"
+        },
+        "hasAttachedPdf": {
+          "type": "boolean"
+        },
+        "pdfFileSizeBytes": {
+          "type": "number"
+        },
+        "pageCount": {
+          "type": "number"
+        },
+        "fileSizeLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "materialId",
+        "slug",
+        "title",
+        "tag",
+        "materialType",
+        "subject",
+        "examTrack",
+        "description",
+        "highlights",
+        "chapterRows",
+        "dateUploaded",
+        "hasAttachedPdf",
+        "pageCount",
+        "fileSizeLabel",
+        "filename",
+        "uploadedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MaterialFile": {
+      "title": "MaterialFile",
+      "description": "Small uploaded PDF payload (<= 650 KB) stored separately under material_files/{materialId}.",
+      "type": "object",
+      "properties": {
+        "materialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["application/pdf"]
+        },
+        "base64Data": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 950000
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["materialId", "filename", "mimeType", "base64Data", "sizeBytes", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated JEE student profile stored under users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified student email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional Google avatar URL.",
+          "maxLength": 512
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Student mobile/phone number.",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[+0-9\\s\\-]{7,20}$"
+        },
+        "studentClass": {
+          "type": "string",
+          "description": "Student academic class or batch.",
+          "enum": ["11th", "12th", "12th +"],
+          "maxLength": 10
+        },
+        "city": {
+          "type": "string",
+          "description": "Student city of residence.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "password", "google+password"],
+          "maxLength": 20
+        },
+        "passwordConfigured": {
+          "type": "boolean",
+          "description": "Whether a password credential is configured for the account."
+        },
+        "profileCompleted": {
+          "type": "boolean",
+          "description": "Whether required onboarding fields (phone + password) are complete."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first sign-in."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest sign-in."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "lastLoginAt"]
+    },
+    "DownloadRecord": {
+      "title": "DownloadRecord",
+      "description": "Student PDF download ledger entry.",
+      "type": "object",
+      "properties": {
+        "downloadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "materialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "materialTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "materialType": {
+          "type": "string",
+          "enum": [
+            "JEE Books",
+            "Previous Year Papers",
+            "Sample Papers",
+            "Notes",
+            "Formula Cards"
+          ],
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Mathematics", "All"],
+          "maxLength": 30
+        },
+        "examTrack": {
+          "type": "string",
+          "enum": ["JEE Main", "JEE Advanced", "Both"],
+          "maxLength": 30
+        },
+        "downloadedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "downloadId",
+        "userId",
+        "materialId",
+        "materialTitle",
+        "materialType",
+        "subject",
+        "examTrack",
+        "downloadedAt"
+      ]
+    },
+    "BookmarkRecord": {
+      "title": "BookmarkRecord",
+      "description": "Student saved bookmark for quick study revision.",
+      "type": "object",
+      "properties": {
+        "bookmarkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "materialId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "materialTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "materialType": {
+          "type": "string",
+          "enum": [
+            "JEE Books",
+            "Previous Year Papers",
+            "Sample Papers",
+            "Notes",
+            "Formula Cards"
+          ],
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Mathematics", "All"],
+          "maxLength": 30
+        },
+        "examTrack": {
+          "type": "string",
+          "enum": ["JEE Main", "JEE Advanced", "Both"],
+          "maxLength": 30
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookmarkId",
+        "userId",
+        "materialId",
+        "materialTitle",
+        "materialType",
+        "subject",
+        "examTrack",
+        "savedAt"
+      ]
+    },
+    "MaterialRequest": {
+      "title": "MaterialRequest",
+      "description": "Student request for additional JEE books, PYQs, or chapter notes.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "materialTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Mathematics"],
+          "maxLength": 30
+        },
+        "examTrack": {
+          "type": "string",
+          "enum": ["JEE Main", "JEE Advanced", "Both"],
+          "maxLength": 30
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "requestId",
+        "userId",
+        "studentName",
+        "email",
+        "materialTitle",
+        "subject",
+        "examTrack",
+        "notes",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized JEESTUDIO admin role grants."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/AdminMaterial" },
+      "description": "Public study material catalog entries uploaded from Admin Panel."
+    },
+    "/material_files/{materialId}": {
+      "schema": { "$ref": "#/entities/MaterialFile" },
+      "description": "Authenticated PDF binary payloads (<= 650 KB) for admin-uploaded materials."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Student account profiles readable by owner and verified admins."
+    },
+    "/users/{userId}/downloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/DownloadRecord" },
+      "description": "Gated PDF download history per authenticated student."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkRecord" },
+      "description": "Saved PDF study bookmarks per authenticated student."
+    },
+    "/material_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/MaterialRequest" },
+      "description": "Authenticated student requests for missing JEE books, PYQs, or notes."
+    }
+  }
+}

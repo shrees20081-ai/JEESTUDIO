@@ -1,0 +1,35 @@
+User-agent: *
+Disallow: /admin
+Disallow: /signup
+Allow: /
+
+User-agent: Googlebot
+Disallow: /admin
+Disallow: /signup
+Allow: /
+
+# Google AdSense Crawler
+User-agent: Mediapartners-Google
+Allow: /
+
+# AI Answer & Generative Search Crawlers (GEO / AEO)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: /sitemap.xml
+# LLM & Answer Engine Catalog Index: /llms.txt

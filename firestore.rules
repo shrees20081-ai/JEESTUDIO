@@ -1,0 +1,412 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all access unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && (
+          (
+            request.auth.token.email_verified == true
+            && (
+              exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+              || request.auth.token.email == 'admin@jeestudio.in'
+              || request.auth.token.email == 'webpro.devolopers@gmail.com'
+            )
+          )
+          || (
+            exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+            && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email
+            && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin'
+          )
+        );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAdminDoc(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == adminUid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.role is string && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'lastLoginAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'mobileNumber',
+          'studentClass',
+          'city',
+          'authProvider',
+          'passwordConfigured',
+          'profileCompleted',
+          'createdAt',
+          'lastLoginAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && (!('mobileNumber' in data) || (data.mobileNumber is string && data.mobileNumber.size() >= 7 && data.mobileNumber.size() <= 20 && data.mobileNumber.matches('^[+0-9\\s\\-]{7,20}$')))
+        && (!('studentClass' in data) || (data.studentClass is string && data.studentClass.size() <= 10 && data.studentClass in ['11th', '12th', '12th +']))
+        && (!('city' in data) || (data.city is string && data.city.size() >= 2 && data.city.size() <= 80))
+        && (!('authProvider' in data) || (data.authProvider is string && data.authProvider.size() <= 20 && data.authProvider in ['google', 'password', 'google+password']))
+        && (!('passwordConfigured' in data) || data.passwordConfigured is bool)
+        && (!('profileCompleted' in data) || data.profileCompleted is bool)
+        && data.createdAt is timestamp
+        && data.lastLoginAt is timestamp;
+    }
+
+    function isValidMaterialMeta(data) {
+      return data.materialId is string && data.materialId.size() >= 2 && data.materialId.size() <= 80
+        && data.materialId.matches('^[a-z0-9\\-]+$')
+        && data.materialTitle is string && data.materialTitle.size() >= 2 && data.materialTitle.size() <= 160
+        && data.materialType is string && data.materialType.size() <= 40
+        && data.materialType in ['JEE Books', 'Previous Year Papers', 'Sample Papers', 'Notes', 'Formula Cards']
+        && data.subject is string && data.subject.size() <= 30
+        && data.subject in ['Physics', 'Chemistry', 'Mathematics', 'All']
+        && data.examTrack is string && data.examTrack.size() <= 30
+        && data.examTrack in ['JEE Main', 'JEE Advanced', 'Both'];
+    }
+
+    function isValidMaterialDoc(data, materialId) {
+      return data.keys().hasAll([
+          'materialId',
+          'slug',
+          'title',
+          'tag',
+          'materialType',
+          'subject',
+          'examTrack',
+          'description',
+          'highlights',
+          'chapterRows',
+          'dateUploaded',
+          'hasAttachedPdf',
+          'pageCount',
+          'fileSizeLabel',
+          'filename',
+          'uploadedByUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'materialId',
+          'slug',
+          'title',
+          'tag',
+          'materialType',
+          'subject',
+          'examTrack',
+          'description',
+          'highlights',
+          'chapterRows',
+          'seoTitle',
+          'seoDescription',
+          'dateUploaded',
+          'externalUrl',
+          'hasAttachedPdf',
+          'pdfFileSizeBytes',
+          'pageCount',
+          'fileSizeLabel',
+          'filename',
+          'uploadedByUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.materialId is string && data.materialId.size() >= 2 && data.materialId.size() <= 80
+        && data.materialId.matches('^[a-z0-9\\-]+$')
+        && data.materialId == materialId
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 100
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.tag is string && data.tag.size() >= 2 && data.tag.size() <= 40
+        && data.materialType is string && data.materialType.size() <= 40
+        && data.materialType in ['JEE Books', 'Previous Year Papers', 'Sample Papers', 'Notes', 'Formula Cards']
+        && data.subject is string && data.subject.size() <= 30
+        && data.subject in ['Physics', 'Chemistry', 'Mathematics', 'All']
+        && data.examTrack is string && data.examTrack.size() <= 30
+        && data.examTrack in ['JEE Main', 'JEE Advanced', 'Both']
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 600
+        && data.highlights is list && data.highlights.size() <= 30
+        && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 400))
+        && data.chapterRows is list && data.chapterRows.size() <= 50
+        && (
+          data.chapterRows.size() == 0
+          || (
+            data.chapterRows[0] is map
+            && data.chapterRows[0].keys().hasAll(['volume', 'chapters'])
+            && data.chapterRows[0].keys().hasOnly(['volume', 'chapters'])
+            && data.chapterRows[0].volume is string && data.chapterRows[0].volume.size() <= 120
+            && data.chapterRows[0].chapters is string && data.chapterRows[0].chapters.size() <= 1200
+          )
+        )
+        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 120))
+        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 180))
+        && data.dateUploaded is string && data.dateUploaded.size() >= 8 && data.dateUploaded.size() <= 25
+        && (!('externalUrl' in data) || (data.externalUrl is string && data.externalUrl.size() <= 512 && (data.externalUrl == '' || data.externalUrl.matches('^https?://.*'))))
+        && data.hasAttachedPdf is bool
+        && (!('pdfFileSizeBytes' in data) || (data.pdfFileSizeBytes is number && data.pdfFileSizeBytes >= 0 && data.pdfFileSizeBytes <= 700000))
+        && data.pageCount is number && data.pageCount >= 1 && data.pageCount <= 2000
+        && data.fileSizeLabel is string && data.fileSizeLabel.size() >= 2 && data.fileSizeLabel.size() <= 30
+        && data.filename is string && data.filename.size() >= 4 && data.filename.size() <= 160
+        && data.uploadedByUid is string && data.uploadedByUid.size() >= 1 && data.uploadedByUid.size() <= 128
+        && data.uploadedByUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMaterialFile(data, materialId) {
+      return data.keys().hasAll(['materialId', 'filename', 'mimeType', 'base64Data', 'sizeBytes', 'updatedAt'])
+        && data.keys().hasOnly(['materialId', 'filename', 'mimeType', 'base64Data', 'sizeBytes', 'updatedAt'])
+        && data.materialId is string && data.materialId.size() >= 2 && data.materialId.size() <= 80
+        && data.materialId.matches('^[a-z0-9\\-]+$')
+        && data.materialId == materialId
+        && data.filename is string && data.filename.size() >= 4 && data.filename.size() <= 160
+        && data.mimeType is string && data.mimeType == 'application/pdf'
+        && data.base64Data is string && data.base64Data.size() >= 10 && data.base64Data.size() <= 950000
+        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 700000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDownloadRecord(data, userId, downloadId) {
+      return data.keys().hasAll(['downloadId', 'userId', 'materialId', 'materialTitle', 'materialType', 'subject', 'examTrack', 'downloadedAt'])
+        && data.keys().hasOnly(['downloadId', 'userId', 'materialId', 'materialTitle', 'materialType', 'subject', 'examTrack', 'downloadedAt'])
+        && data.downloadId is string && data.downloadId.size() >= 1 && data.downloadId.size() <= 128
+        && data.downloadId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.downloadId == downloadId
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidMaterialMeta(data)
+        && data.downloadedAt is timestamp;
+    }
+
+    function isValidBookmarkRecord(data, userId, bookmarkId) {
+      return data.keys().hasAll(['bookmarkId', 'userId', 'materialId', 'materialTitle', 'materialType', 'subject', 'examTrack', 'savedAt'])
+        && data.keys().hasOnly(['bookmarkId', 'userId', 'materialId', 'materialTitle', 'materialType', 'subject', 'examTrack', 'savedAt'])
+        && data.bookmarkId is string && data.bookmarkId.size() >= 1 && data.bookmarkId.size() <= 128
+        && data.bookmarkId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.bookmarkId == bookmarkId
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidMaterialMeta(data)
+        && data.savedAt is timestamp;
+    }
+
+    function isValidMaterialRequest(data, requestId) {
+      return data.keys().hasAll(['requestId', 'userId', 'studentName', 'email', 'materialTitle', 'subject', 'examTrack', 'notes', 'createdAt'])
+        && data.keys().hasOnly(['requestId', 'userId', 'studentName', 'email', 'materialTitle', 'subject', 'examTrack', 'notes', 'createdAt'])
+        && data.requestId is string && data.requestId.size() >= 1 && data.requestId.size() <= 128
+        && data.requestId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.requestId == requestId
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.materialTitle is string && data.materialTitle.size() >= 2 && data.materialTitle.size() <= 160
+        && data.subject is string && data.subject.size() <= 30
+        && data.subject in ['Physics', 'Chemistry', 'Mathematics']
+        && data.examTrack is string && data.examTrack.size() <= 30
+        && data.examTrack in ['JEE Main', 'JEE Advanced', 'Both']
+        && data.notes is string && data.notes.size() >= 5 && data.notes.size() <= 1500
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if (isOwner(adminUid) && isValidId(adminUid)) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminDoc(incoming(), adminUid)
+        && incoming().createdAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(adminUid)
+            && request.auth.token.email_verified == true
+            && (
+              request.auth.token.email == 'admin@jeestudio.in'
+              || request.auth.token.email == 'webpro.devolopers@gmail.com'
+            )
+          )
+        );
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+
+    match /materials/{materialId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(materialId)
+        && isValidMaterialDoc(incoming(), materialId)
+        && incoming().uploadedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(materialId)
+        && isValidMaterialDoc(incoming(), materialId)
+        && incoming().materialId == existing().materialId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(materialId);
+    }
+
+    match /material_files/{materialId} {
+      allow get: if isSignedIn() && isValidId(materialId);
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(materialId)
+        && isValidMaterialFile(incoming(), materialId)
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/materials/$(materialId));
+      allow update: if isAdmin()
+        && isValidId(materialId)
+        && isValidMaterialFile(incoming(), materialId)
+        && incoming().materialId == existing().materialId
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(materialId);
+    }
+
+    match /users/{userId} {
+      allow get: if (isOwner(userId) && isValidId(userId)) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().lastLoginAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (!('uid' in existing()) || incoming().uid == existing().uid)
+        && (
+          (('createdAt' in existing()) && existing().createdAt is timestamp && incoming().createdAt == existing().createdAt)
+          || ((!('createdAt' in existing()) || !(existing().createdAt is timestamp)) && incoming().createdAt == request.time)
+        )
+        && incoming().lastLoginAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'email',
+            'photoURL',
+            'mobileNumber',
+            'studentClass',
+            'city',
+            'authProvider',
+            'passwordConfigured',
+            'profileCompleted',
+            'lastLoginAt'
+          ])
+          || (
+            incoming().diff(existing()).addedKeys().hasOnly([
+              'uid',
+              'displayName',
+              'email',
+              'photoURL',
+              'mobileNumber',
+              'studentClass',
+              'city',
+              'authProvider',
+              'passwordConfigured',
+              'profileCompleted',
+              'createdAt',
+              'lastLoginAt'
+            ])
+            && incoming().diff(existing()).changedKeys().hasOnly([
+              'displayName',
+              'email',
+              'photoURL',
+              'mobileNumber',
+              'studentClass',
+              'city',
+              'authProvider',
+              'passwordConfigured',
+              'profileCompleted',
+              'createdAt',
+              'lastLoginAt'
+            ])
+          )
+        );
+      allow delete: if false;
+
+      match /downloads/{downloadId} {
+        allow get: if (isOwner(userId) && isValidId(userId) && isValidId(downloadId)) || (isAdmin() && isValidId(userId) && isValidId(downloadId));
+        allow list: if (isOwner(userId) && existing().userId == request.auth.uid) || isAdmin();
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(downloadId)
+          && isValidDownloadRecord(incoming(), userId, downloadId)
+          && incoming().downloadedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(downloadId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmarkRecord(incoming(), userId, bookmarkId)
+          && incoming().savedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+      }
+    }
+
+    match /{path=**}/downloads/{downloadId} {
+      allow list: if isAdmin();
+    }
+
+    match /material_requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(requestId)
+        && isValidMaterialRequest(incoming(), requestId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
